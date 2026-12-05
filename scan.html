@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanneur Billets - CCLP</title>
+  <link href="https://jsdelivr.net" rel="stylesheet">
+  <script src="https://unpkg.com"></script>
+</head>
+<body class="bg-light">
+  <div class="container py-4 text-center" style="max-width: 540px;">
+    <h4 id="scanner-title" class="mb-3 fw-bold">Scanneur CCLP</h4>
+
+    <!-- Résultat du dernier scan -->
+    <div id="result" class="mb-3"></div>
+
+    <!-- Bouton de relance en cas d'erreur réseau -->
+    <button id="btn-next" class="btn btn-dark btn-lg w-100 d-none mb-3" onclick="demarrerCamera()">
+      📷 Relancer la caméra
+    </button>
+
+    <!-- Zone caméra native (hors iframe Google = 100 % autorisée) -->
+    <div id="reader" class="bg-white border rounded-3 shadow-sm mx-auto mb-4" style="width: 100%;"></div>
+
+    <!-- Saisie manuelle de secours -->
+    <div id="scanManuel" class="card p-3 shadow-sm">
+      <form onsubmit="event.preventDefault(); validerManuel();">
+        <label for="no-billet" class="form-label fw-semibold small text-muted">Saisie manuelle (si code QR illisible)</label>
+        <div class="input-group">
+          <span class="input-group-text">CCLP-</span>
+          <input type="text" class="form-control" id="no-billet" placeholder="#Billet">
+          <button type="submit" class="btn btn-dark">Scanner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ REMPLACE PAR TON URL /exec GOOGLE APPS SCRIPT
+    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec";
+
+    const scanneursPourNumber = {
+      "1": "Scanneur 1",
+      "2": "Scanneur 2",
+      "3": "Scanneur 3",
+      "4": "Scanneur porte",
+      "5": "Scanneur web"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get("view") || "scan1"; // ex: "scan1"
+    const scanFor = viewParam.replace("scan", "") || "1";
+    const searchFor = scanneursPourNumber[scanFor] || "Scanneur 1";
+
+    document.getElementById("scanner-title").innerText = "CCLP — " + searchFor;
+
+    let html5QrCode;
+
+    function demarrerCamera() {
+      document.getElementById("btn-next").classList.add("d-none");
+      document.getElementById("reader").classList.remove("d-none");
+      document.getElementById("scanManuel").classList.remove("d-none");
+
+      html5QrCode = new Html5Qrcode("reader");
+      const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+      const onSuccess = (decodedText) => {
+        document.getElementById("scanManuel").classList.add("d-none");
+        html5QrCode.stop().then(() => {
+          document.getElementById("reader").classList.add("d-none");
+          envoyerScan(decodedText);
+        }).catch(() => {
+          envoyerScan(decodedText);
+        });
+      };
+
+      // Essaie d'abord la caméra arrière (téléphone), puis bascule sur la webcam (Mac/PC)
+      html5QrCode.start({ facingMode: "environment" }, config, onSuccess)
+        .catch(() => html5QrCode.start({ facingMode: "user" }, config, onSuccess))
+        .catch(err => {
+          document.getElementById("reader").innerHTML = 
+            '<div class="alert alert-warning m-2">Caméra non disponible : ' + err + '</div>';
+          document.getElementById("btn-next").classList.remove("d-none");
+        });
+    }
+
+    function validerManuel() {
+      const num = document.getElementById("no-billet").value.trim();
+      if (!num) return;
+      const codeComplet = num.toUpperCase().startsWith("CCLP-") ? num.toUpperCase() : "CCLP-" + num;
+      
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().catch(() => {});
+      }
+      document.getElementById("reader").classList.add("d-none");
+      document.getElementById("scanManuel").classList.add("d-none");
+      envoyerScan(codeComplet);
+    }
+
+    function envoyerScan(qrCodeMessage) {
+      const resDiv = document.getElementById("result");
+      resDiv.innerHTML = '<div class="alert alert-info">Validation en cours...</div>';
+
+      const url = `${GAS_EXEC_URL}?action=scan&qr=${encodeURIComponent(qrCodeMessage)}&searchFor=${encodeURIComponent(searchFor)}&scanFor=${encodeURIComponent(scanFor)}`;
+
+      fetch(url)
+        .then(r => r.json())
+        .then(data => {
+          const label = data.status; // "VALIDE", "DÉJÀ SCANNÉ", etc.
+          const colorFlag = (label === "VALIDE") ? "green" : "red";
+          const scanned = qrCodeMessage.split("|");
+          const infoBillet = scanned.length >= 3 ? `${scanned[0]} - ${scanned[2]}` : qrCodeMessage;
+
+          resDiv.innerHTML = `
+            <div class="p-3 bg-white border rounded-3 shadow-sm">
+              <h2 style="color: ${colorFlag}; font-weight: bold; margin-bottom: 4px;">
+                ${infoBillet} - ${label}
+              </h2>
+              <div class="text-muted small">Prêt pour le prochain scan :</div>
+            </div>
+          `;
+
+          document.getElementById("no-billet").value = "";
+          demarrerCamera();
+        })
+        .catch(err => {
+          resDiv.innerHTML = '<div class="alert alert-danger">Erreur de connexion : ' + err + '</div>';
+          document.getElementById("btn-next").classList.remove("d-none");
+          document.getElementById("scanManuel").classList.remove("d-none");
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", demarrerCamera);
+  </script>
+</body>
+</html>
