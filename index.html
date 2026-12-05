@@ -21,11 +21,21 @@
     <iframe src="https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec"></iframe>    
     -->
 
-    <iframe id="app-frame" allow="camera; clipboard-write"></iframe>
-    <script>
-        const baseUrl = "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec";
-        document.getElementById("app-frame").src = baseUrl + window.location.search;
-    </script>
-    
+  <iframe id="app-frame" allow="camera *; microphone *; clipboard-write *"></iframe>
+  <script>
+    const urls = {
+      exec: "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec",
+      dev:  "https://script.google.com/macros/s/AKfycbyOftKrDcsIJ_gqi1ThyN_YNCpiSp9eGyLGcRIq_2g/dev"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("env") === "dev" ? "dev" : "exec";
+    params.delete("env"); // Retire "env=dev" pour ne garder que ?view=scan1
+
+    const queryString = params.toString();
+    document.getElementById("app-frame").src = urls[mode] + (queryString ? "?" + queryString : "");
+  </script>
 </body>
+
+    
 </html>
