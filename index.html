@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
-
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <!-- Titre mis à jour dynamiquement via APP_CONFIG.title -->
-    <title>CCLP Playground</title>
+    <title>CCLP</title>
     <!-- Manifeste PWA (icônes, nom d'installation sur écran d'accueil, thème) -->
     <link rel="manifest" href="manifest.json">
     <style>
@@ -13,6 +12,8 @@
       body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #ffffff; }
       iframe { width: 100%; height: 100%; border: none; display: block; }
     </style>
+    <!-- Configuration externalisée -->
+    <script src="config.js"></script>
   </head>
   <body>
 
@@ -20,17 +21,6 @@
     <iframe id="app-frame" allow="camera *; microphone *; clipboard-write *"></iframe>
 
     <script>
-      // ==================================================================================================
-      // CONFIGURATION DE L'APPLICATION (à adapter lors de la création d'un nouveau dépôt GitHub Pages)
-      // ==================================================================================================
-      const APP_CONFIG = {
-        title: "CCLP Playground",
-        urls: {
-          exec: "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec",
-          dev:  "https://script.google.com/macros/s/AKfycbyOftKrDcsIJ_gqi1ThyN_YNCpiSp9eGyLGcRIq_2g/dev"
-        }
-      };
-
       // 1. Appliquer le titre de l'onglet du navigateur
       document.title = APP_CONFIG.title;
 
