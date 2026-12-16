@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <!-- Titre mis à jour dynamiquement via APP_CONFIG.title -->
     <title>CCLP</title>
+    <!-- Icône Apple iOS -->
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <!-- Manifeste PWA (icônes, nom d'installation sur écran d'accueil, thème) -->
     <link rel="manifest" href="manifest.json">
     <style>
@@ -29,7 +31,7 @@
       const mode = params.get("env") === "dev" ? "dev" : "exec";
       params.delete("env"); // Nettoyer le paramètre interne avant de le transmettre à Apps Script
 
-      // 3. Charger l'iframe en conservant les paramètres d'URL restants (ex. ?view=scan1)
+      // 3. Charger l'iframe en conservant les paramètres d'URL restants
       const queryString = params.toString();
       document.getElementById("app-frame").src = APP_CONFIG.urls[mode] + (queryString ? "?" + queryString : "");
     </script>
