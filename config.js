@@ -3,10 +3,7 @@
 // ==================================================================================================
 const APP_CONFIG = {
   title: "CCLP Playground",
-  urls: {
-    exec: "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec",
-    dev:  "https://script.google.com/macros/s/AKfycbyOftKrDcsIJ_gqi1ThyN_YNCpiSp9eGyLGcRIq_2g/dev"
-  },
+  url: "https://script.google.com/macros/s/AKfycbyqGeoNOe0ish4ky6t2FlJrIpbot8WThII5UfKCG3H2Rv1SDNQsGCpXwNKctiPrqeAW/exec",
   scanneurs: {
     "1": "Scanneur 1",
     "2": "Scanneur 2",

@@ -26,14 +26,9 @@
       // 1. Appliquer le titre de l'onglet du navigateur
       document.title = APP_CONFIG.title;
 
-      // 2. Déterminer l'environnement cible (?env=dev pour le développement, sinon production /exec)
-      const params = new URLSearchParams(window.location.search);
-      const mode = params.get("env") === "dev" ? "dev" : "exec";
-      params.delete("env"); // Nettoyer le paramètre interne avant de le transmettre à Apps Script
-
-      // 3. Charger l'iframe en conservant les paramètres d'URL restants
-      const queryString = params.toString();
-      document.getElementById("app-frame").src = APP_CONFIG.urls[mode] + (queryString ? "?" + queryString : "");
+      // 2. Charger l'iframe en conservant les paramètres d'URL éventuels (ex. ?view=...)
+      const queryString = window.location.search;
+      document.getElementById("app-frame").src = APP_CONFIG.url + queryString;
     </script>
 
   </body>

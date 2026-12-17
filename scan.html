@@ -29,7 +29,7 @@
       const dynamicManifest = {
         name: `${APP_CONFIG.title} — ${label}`,
         short_name: label,
-        start_url: `${baseDir}scan.html?view=${view}${p.get("env") === "dev" ? "&env=dev" : ""}`,
+        start_url: `${baseDir}scan.html?view=${view}`,
         scope: baseDir,
         display: "standalone",
         background_color: "#ffffff",
@@ -77,10 +77,9 @@
   </div>
 
   <script>
-    // Lecture des paramètres d'URL (?view=scan1&env=dev) et de APP_CONFIG (config.js)
+    // Lecture des paramètres d'URL (?view=scan1) et de APP_CONFIG (config.js)
     const params = new URLSearchParams(window.location.search);
-    const mode = params.get("env") === "dev" ? "dev" : "exec";
-    const gasBaseUrl = APP_CONFIG.urls[mode];
+    const gasBaseUrl = APP_CONFIG.url;
 
     const viewParam = params.get("view") || "scan1";
     const scanFor = viewParam.replace("scan", "") || "1";
