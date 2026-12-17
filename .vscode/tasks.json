@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Open GitHub App (Prod)",
+      "type": "shell",
+      "command": "node .vscode/open-github-app.js \"${input:viewParam}\"",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never",
+        "echo": false,
+        "focus": false,
+        "panel": "shared"
+      },
+      "options": {
+        "statusbar": {
+          "label": "📱 Ouvrir GitHub App",
+          "tooltip": "Ouvrir CCLP-Playground sur GitHub Pages",
+          "color": "#00FF66",
+          "hide": false
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "viewParam",
+      "type": "pickString",
+      "description": "Quelle vue ouvrir dans CCLP-Playground ?",
+      "options": [
+        {
+          "label": "🏠 Accueil / Admin (sans paramètre)",
+          "value": ""
+        },
+        {
+          "label": "🛒 Commande publique (?view=commande-public)",
+          "value": "?view=commande-public"
+        },
+        {
+          "label": "🎟️ Nb billets disponibles (?view=nombredispos)",
+          "value": "?view=nombredispos"
+        },
+        {
+          "label": "💺 Sièges disponibles (?view=siegesdispos)",
+          "value": "?view=siegesdispos"
+        },
+        {
+          "label": "📊 Progression (?view=progression)",
+          "value": "?view=progression"
+        },
+        {
+          "label": "📱 Scanneur 1 (?view=scan1)",
+          "value": "?view=scan1"
+        },
+        {
+          "label": "📱 Scanneur 2 (?view=scan2)",
+          "value": "?view=scan2"
+        },
+        {
+          "label": "📱 Scanneur 3 (?view=scan3)",
+          "value": "?view=scan3"
+        },
+        {
+          "label": "📱 Scanneur 4 (?view=scan4)",
+          "value": "?view=scan4"
+        },
+        {
+          "label": "📱 Scanneur 5 (?view=scan5)",
+          "value": "?view=scan5"
+        }
+      ],
+      "default": ""
+    }
+  ]
+}
